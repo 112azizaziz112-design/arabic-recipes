@@ -1,0 +1,9 @@
+{
+	"appId": "com.umsaeed.recipes",
+	"appName": "وصفات ام سعيد",
+	"webDir": "out",
+	"server": {
+		"url": "https://arabic-recipe-website.vercel.app/",
+		"cleartext": true
+	}
+}

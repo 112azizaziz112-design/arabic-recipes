@@ -1,13 +1,38 @@
 import Link from "next/link"
 import { UtensilsCrossed, ArrowLeft } from "lucide-react"
 import { prisma } from "@/lib/prisma"
+import SearchFilters from "@/components/SearchFilters"
 
 export const dynamic = "force-dynamic"
 
-export default async function HomePage() {
+export default async function HomePage({ 
+  searchParams 
+}: { 
+  searchParams: Promise<{ q?: string, country?: string, type?: string }> 
+}) {
+  const { q, country, type } = await searchParams
+  
+  // نجيب الدول + فلترة حسب البحث
   const countries = await prisma.country.findMany({
+    where: country ? { id: country } : {},
     orderBy: { name: "asc" },
-    include: { _count: { select: { recipes: true } } },
+    include: { 
+      _count: { 
+        select: { 
+          recipes: {
+            where: {
+              title: q ? { contains: q, mode: 'insensitive' } : undefined, // ← عدلت name إلى title
+              categoryId: type || undefined
+            }
+          } 
+        } 
+      } 
+    },
+  })
+
+  // نجيب التصنيفات حق قائمة "نوع الوصفة"
+  const categories = await prisma.category.findMany({
+    orderBy: { name: "asc" }
   })
 
   return (
@@ -18,6 +43,9 @@ export default async function HomePage() {
           اكتشف ألذ الوصفات التقليدية من مختلف الدول. اختر الدولة وابدأ رحلتك في عالم النكهات.
         </p>
       </section>
+
+      {/* شريط البحث والفلتر الجديد */}
+      <SearchFilters countries={countries} categories={categories} />
 
       <div className="mb-6 flex items-center gap-2">
         <UtensilsCrossed className="size-6 text-primary" />
